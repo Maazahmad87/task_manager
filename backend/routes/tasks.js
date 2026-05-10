@@ -26,7 +26,7 @@ async function getOverduePrediction(task, assigneeRole, projectMemberCount) {
 }
 
 // Get tasks for a project
-router.get('/project/:projectId', auth, async (req, res) => {
+router.get('/project/:projectId', auth, async (req, res, next) => {
   try {
     const project = await Project.findById(req.params.projectId).populate('members');
     if (!project) return res.status(404).json({ message: 'Project not found' });
@@ -55,12 +55,12 @@ router.get('/project/:projectId', auth, async (req, res) => {
 
     res.json(enhancedTasks);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    next(err);
   }
 });
 
 // Get user dashboard tasks
-router.get('/dashboard', auth, async (req, res) => {
+router.get('/dashboard', auth, async (req, res, next) => {
   try {
     let tasks;
     if (req.user.role === 'Admin') {
@@ -83,24 +83,24 @@ router.get('/dashboard', auth, async (req, res) => {
 
     res.json(enhancedTasks);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    next(err);
   }
 });
 
 // Create task (Admin only)
-router.post('/', adminAuth, async (req, res) => {
+router.post('/', adminAuth, async (req, res, next) => {
   try {
     const { title, description, project, assignee, dueDate } = req.body;
     const task = new Task({ title, description, project, assignee, dueDate });
     const savedTask = await task.save();
     res.status(201).json(savedTask);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    next(err);
   }
 });
 
 // Update task
-router.put('/:id', auth, async (req, res) => {
+router.put('/:id', auth, async (req, res, next) => {
   try {
     const { status, title, description, assignee, dueDate } = req.body;
     const task = await Task.findById(req.params.id);
@@ -123,7 +123,7 @@ router.put('/:id', auth, async (req, res) => {
     const savedTask = await task.save();
     res.json(savedTask);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    next(err);
   }
 });
 

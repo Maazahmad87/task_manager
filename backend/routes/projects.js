@@ -4,7 +4,7 @@ const Project = require('../models/Project');
 const { auth, adminAuth } = require('../middleware/auth');
 
 // Get all projects
-router.get('/', auth, async (req, res) => {
+router.get('/', auth, async (req, res, next) => {
   try {
     let projects;
     if (req.user.role === 'Admin') {
@@ -15,12 +15,12 @@ router.get('/', auth, async (req, res) => {
     }
     res.json(projects);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    next(err);
   }
 });
 
 // Create a project (Admin only)
-router.post('/', adminAuth, async (req, res) => {
+router.post('/', adminAuth, async (req, res, next) => {
   try {
     const { name, description, members } = req.body;
     const project = new Project({
@@ -32,28 +32,28 @@ router.post('/', adminAuth, async (req, res) => {
     const savedProject = await project.save();
     res.status(201).json(savedProject);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    next(err);
   }
 });
 
 // Update project (Admin only)
-router.put('/:id', adminAuth, async (req, res) => {
+router.put('/:id', adminAuth, async (req, res, next) => {
   try {
     const { name, description, members } = req.body;
     const project = await Project.findByIdAndUpdate(req.params.id, { name, description, members }, { new: true });
     res.json(project);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    next(err);
   }
 });
 
 // Delete project (Admin only)
-router.delete('/:id', adminAuth, async (req, res) => {
+router.delete('/:id', adminAuth, async (req, res, next) => {
   try {
     await Project.findByIdAndDelete(req.params.id);
     res.json({ message: 'Project deleted' });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    next(err);
   }
 });
 

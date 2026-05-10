@@ -1,0 +1,3 @@
+◇ injected env (5) from .env // tip: ⌘ suppress logs { quiet: true }
+Server running on port 5000 in production mode
+MongoDB Connected: ac-s5jexww-shard-00-01.up91rpy.mongodb.net

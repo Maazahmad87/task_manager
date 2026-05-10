@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext } from 'react';
 import api from '../utils/api';
 import { AuthContext } from '../context/AuthContext';
 import { Users, Plus } from 'lucide-react';
+import toast from 'react-hot-toast';
 
 const Projects = () => {
   const { user } = useContext(AuthContext);
@@ -29,6 +30,7 @@ const Projects = () => {
       const res = await api.get('/projects');
       setProjects(res.data);
     } catch (err) {
+      toast.error('Failed to load projects');
       console.error(err);
     } finally {
       setLoading(false);
@@ -41,38 +43,42 @@ const Projects = () => {
       setAllUsers(res.data);
     } catch (err) {
       console.error(err);
+      toast.error('Failed to load users');
     }
   };
 
   const handleCreateProject = async (e) => {
     e.preventDefault();
+    const loadingToast = toast.loading('Creating project...');
     try {
       await api.post('/projects', newProject);
       setShowProjectForm(false);
       setNewProject({ name: '', description: '', members: [] });
       fetchProjects();
+      toast.success('Project created successfully', { id: loadingToast });
     } catch (err) {
-      alert('Failed to create project');
+      toast.error(err.response?.data?.message || 'Failed to create project', { id: loadingToast });
     }
   };
 
   const handleCreateTask = async (e) => {
     e.preventDefault();
+    const loadingToast = toast.loading('Creating task...');
     try {
       await api.post('/tasks', { ...newTask, project: selectedProjectId });
       setShowTaskForm(false);
       setNewTask({ title: '', description: '', assignee: '', dueDate: '' });
-      alert('Task created successfully');
+      toast.success('Task created successfully', { id: loadingToast });
     } catch (err) {
-      alert('Failed to create task');
+      toast.error(err.response?.data?.message || 'Failed to create task', { id: loadingToast });
     }
   };
 
   if (loading) return <div>Loading projects...</div>;
 
   return (
-    <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+    <div className="animate-fade-in">
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem', paddingBottom: '1rem', borderBottom: '1px solid var(--border-color)' }}>
         <div>
           <h1>Projects</h1>
           <p style={{ color: 'var(--text-muted)' }}>Manage your teams and projects.</p>
@@ -159,16 +165,16 @@ const Projects = () => {
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))', gap: '1.5rem' }}>
         {projects.map(project => (
-          <div key={project._id} className="card">
-            <h3>{project.name}</h3>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem', marginBottom: '1rem' }}>{project.description}</p>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--text-muted)', fontSize: '0.875rem' }}>
+          <div key={project._id} className="card" style={{ display: 'flex', flexDirection: 'column' }}>
+            <h3 style={{ fontSize: '1.25rem', marginBottom: '0.5rem', color: 'var(--primary-color)' }}>{project.name}</h3>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '1.5rem', flex: 1 }}>{project.description}</p>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--text-main)', fontSize: '0.875rem', fontWeight: '500', marginBottom: '1rem' }}>
               <Users size={16} />
               {project.members.length} Members
             </div>
             <div style={{ marginTop: '1rem' }}>
               {project.members.map(m => (
-                <span key={m._id} className="badge" style={{ backgroundColor: '#f1f5f9', color: 'var(--text-main)', marginRight: '0.5rem', marginBottom: '0.5rem', display: 'inline-block' }}>
+                <span key={m._id} className="badge" style={{ backgroundColor: 'white', color: 'var(--text-main)', border: '1px solid var(--border-color)', marginRight: '0.5rem', marginBottom: '0.5rem' }}>
                   {m.username}
                 </span>
               ))}
